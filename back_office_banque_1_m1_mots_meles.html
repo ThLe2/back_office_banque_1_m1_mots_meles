@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mots mêlés — Back office banque 1</title>
+<style>
+:root{--prune:#8C1E70;--prune-fonce:#5E1349;--prune-clair:#F4E6EE;--accent:#C77BAA;
+ --vert:#283C28;--gris:#3C3C3C;--gris-moyen:#8A7A85;--filet:#E8DCE5;--creme:#FAF6F8;
+ --ok:#2F7A4F;--ko:#B23B3B;--amb:#B5852A;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--creme);color:var(--gris);font-family:"Nunito","Segoe UI",Helvetica,Arial,sans-serif;font-size:16px;line-height:1.62}
+.wrap{max-width:960px;margin:0 auto;padding:0 18px 60px}
+header.bandeau{background:var(--prune-fonce);color:#fff;padding:18px 0;border-bottom:4px solid var(--accent)}
+header.bandeau .wrap{padding-bottom:0}
+.chapitre{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#EAD3E3}
+.chapitre span{color:var(--accent);margin:0 6px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:27px;line-height:1.25;margin:8px 0 4px;color:#fff}
+.sous{color:#EAD3E3;font-size:14.5px;margin:0}
+h2{font-family:Georgia,"Times New Roman",serif;font-size:20px;color:var(--prune-fonce);margin:34px 0 0;padding-bottom:8px;border-bottom:2px solid var(--filet)}
+h2 .num{color:var(--accent);margin-right:8px}
+h3{font-size:15px;color:var(--vert);margin:20px 0 8px;letter-spacing:.02em}
+.carte{background:#fff;border:1px solid var(--filet);border-radius:10px;padding:20px 22px;margin:18px 0;box-shadow:0 1px 2px rgba(94,19,73,.05)}
+.enc{background:var(--prune-clair);border-left:5px solid var(--prune);padding:14px 18px;border-radius:0 8px 8px 0;margin:18px 0;font-size:15.2px}
+.enc .t{display:block;font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;font-weight:800;color:var(--prune-fonce);margin-bottom:6px}
+.enc.al{background:#FBF4F4;border-left-color:var(--ko)}.enc.al .t{color:var(--ko)}
+.enc.ci{background:#FCF8F0;border-left-color:var(--amb)}.enc.ci .t{color:#8A6418}
+.enc.okb{background:#F1F8F3;border-left-color:var(--ok)}.enc.okb .t{color:var(--ok)}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.tri>div,.duo>div{background:#fff;border:1px solid var(--filet);border-radius:9px;padding:14px 15px;font-size:14.5px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.tri .h,.duo .h{font-weight:800;color:var(--prune-fonce);margin-bottom:6px;font-size:13.5px;text-transform:uppercase;letter-spacing:.05em}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.8px;background:#fff}
+th,td{border:1px solid var(--filet);padding:9px 12px;text-align:left;vertical-align:top}
+thead th{background:var(--prune-clair);color:var(--prune-fonce);font-size:13.5px}
+td.n{text-align:right;white-space:nowrap}
+b,strong{color:var(--vert)}
+button{font-family:inherit}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--prune);color:#fff;border:0;border-radius:8px;padding:11px 20px;font-weight:700;font-size:15px;cursor:pointer}
+.btn:hover{background:var(--prune-fonce)}
+.btn.sec{background:#fff;color:var(--prune);border:2px solid var(--prune)}
+.btn:disabled{background:#B9A9B4;cursor:default}
+.btn.valide{background:var(--ok)}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 6px}
+.score{font-weight:800;color:var(--prune-fonce);font-size:17px}
+.fige{pointer-events:none}
+.mail{background:#fff;border:1px solid var(--filet);border-radius:8px;font-size:14.8px;margin:12px 0}
+.mail .tete{background:var(--prune-clair);padding:8px 14px;border-radius:8px 8px 0 0;font-size:13.5px;color:var(--prune-fonce)}
+.mail .corps{padding:12px 16px}
+textarea{width:100%;min-height:90px;font-family:inherit;font-size:15px;padding:10px 12px;border:1.5px solid var(--filet);border-radius:8px}
+textarea:disabled{background:#F7F2F5}
+.modele{display:none}
+.modele.vu{display:block}
+.coche label{display:block;padding:4px 0;cursor:pointer}
+footer{text-align:center;font-size:12.5px;color:var(--gris-moyen);padding:26px 18px 12px;border-top:1px solid var(--filet);margin-top:44px}
+@media(max-width:640px){.duo,.tri{grid-template-columns:1fr}h1{font-size:22px}}
+
+.zone{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:start;margin-top:16px}
+.grille{display:grid;grid-template-columns:repeat(12,34px);gap:3px;user-select:none}
+.l{width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid var(--filet);border-radius:6px;font-weight:800;color:var(--prune-fonce);cursor:pointer;font-size:16px}
+.l.dep{background:var(--accent);color:#fff}
+.l.ok{background:#DDF0E3;color:var(--ok);border-color:#A9D5B6}
+.l.manque{background:#FCEFD9;color:#8A6418;border-color:#E9C98B}
+.liste li{list-style:none;padding:5px 0;font-weight:700;letter-spacing:.06em;color:var(--gris)}
+.liste li.ok{color:var(--ok);text-decoration:line-through}
+.liste li.manque{color:#8A6418}
+.liste{padding:0;margin:0}
+@media(max-width:700px){.zone{grid-template-columns:1fr}.grille{grid-template-columns:repeat(12,25px)}.l{width:25px;height:25px;font-size:13px}}</style></head>
+<body>
+<header class="bandeau"><div class="wrap">
+ <div class="chapitre">Back office banque 1 <span>/</span> Module 1</div><h1>Mots mêlés</h1><p class="sous">Le vocabulaire du métier</p>
+</div></header>
+<div class="wrap">
+<div class="carte"><p>Retrouvez les <b>10 mots</b> du vocabulaire de la banque et de la relation client.
+Les mots peuvent être écrits à l’horizontale, à la verticale ou en diagonale, à l’endroit comme à l’envers.</p>
+<p style="font-size:14.5px">Pour sélectionner un mot : cliquez sur sa <b>première lettre</b>, puis sur sa <b>dernière lettre</b>.</p>
+<div class="enc ci"><span class="t">Ce que l’exercice entraîne</span>L’<b>attention visuelle</b> : balayer méthodiquement une page, comme on balaie un dossier à la recherche d’une information.</div>
+<div class="zone"><div class="grille" id="grille"></div>
+<div><p class="score" id="compteur">0 / 10 mots trouvés</p><ul class="liste" id="liste"></ul>
+<div class="actions"><button class="btn" id="valider" onclick="valider()">J’ai terminé</button><button class="btn sec" id="rejouer" onclick="location.reload()" style="display:none">Recommencer l’exercice</button></div></div></div>
+<div id="fin" style="display:none" class="enc okb"><span class="t">Exercice terminé</span><span id="bilan"></span><span style="display:block;margin-top:8px;font-weight:700;color:var(--prune-fonce)">Vous pouvez maintenant valider l’étape dans le portail.</span></div></div>
+<footer>TMK Performances - N° Siret : 49841924100027 - Code NAF : 8559A</footer>
+</div>
+<script>const G=["FEHCONTROLEH", "OADRUFIJAEOT", "PTEMVCULESEV", "PELBPOTNNNTC", "ORANDURNBGPA", "SCICGRPFDLMR", "IEVBDRAUETOT", "TSDREISSODCE", "IMVACEGVNEIM", "OVMRDRDRPRRJ", "NCEVIREMENTD", "CLIENTLIRFSA"],MOTS=["CLIENT", "COMPTE", "CARTE", "VIREMENT", "DOSSIER", "SECRET", "CONTROLE", "DELAI", "OPPOSITION", "COURRIER"],PLACE={"OPPOSITION": [0, 1, 0, 10], "VIREMENT": [3, 10, 10, 10], "CONTROLE": [3, 0, 10, 0], "COURRIER": [5, 2, 5, 9], "DOSSIER": [9, 7, 3, 7], "CLIENT": [0, 11, 5, 11], "COMPTE": [10, 7, 10, 2], "SECRET": [1, 7, 1, 2], "CARTE": [11, 3, 11, 7], "DELAI": [2, 1, 2, 5]};const N=12;let dep=null,trouves=new Set();
+const gr=document.getElementById('grille'),li=document.getElementById('liste');
+G.forEach((r,y)=>[...r].forEach((ch,x)=>{const d=document.createElement('div');d.className='l';d.textContent=ch;d.id='l'+x+'_'+y;d.onclick=()=>clic(x,y);gr.appendChild(d)}));
+MOTS.forEach(m=>{const l=document.createElement('li');l.textContent=m;l.id='m_'+m;li.appendChild(l)});
+const cases=(x,y,xe,ye)=>{const dx=Math.sign(xe-x),dy=Math.sign(ye-y),n=Math.max(Math.abs(xe-x),Math.abs(ye-y));
+ if(!(dx===0||dy===0||Math.abs(xe-x)===Math.abs(ye-y)))return null;const r=[];for(let i=0;i<=n;i++)r.push([x+dx*i,y+dy*i]);return r};
+function clic(x,y){if(gr.classList.contains('fige'))return;const el=document.getElementById('l'+x+'_'+y);
+ if(!dep){dep=[x,y];el.classList.add('dep');return}
+ document.getElementById('l'+dep[0]+'_'+dep[1]).classList.remove('dep');const c=cases(dep[0],dep[1],x,y);dep=null;if(!c)return;
+ const mot=c.map(([a,b])=>G[b][a]).join('');const m=MOTS.find(w=>w===mot||w===[...mot].reverse().join(''));
+ if(m&&!trouves.has(m)){trouves.add(m);c.forEach(([a,b])=>document.getElementById('l'+a+'_'+b).classList.add('ok'));document.getElementById('m_'+m).className='ok';
+  document.getElementById('compteur').textContent=trouves.size+' / '+MOTS.length+' mots trouvés';if(trouves.size===MOTS.length)valider();}}
+function valider(){gr.classList.add('fige');const manques=MOTS.filter(m=>!trouves.has(m));
+ manques.forEach(m=>{const[x,y,xe,ye]=PLACE[m];cases(x,y,xe,ye).forEach(([a,b])=>document.getElementById('l'+a+'_'+b).classList.add('manque'));document.getElementById('m_'+m).className='manque'});
+ const v=document.getElementById('valider');v.disabled=true;v.textContent='Exercice validé';v.classList.add('valide');
+ document.getElementById('fin').style.display='block';
+ document.getElementById('bilan').textContent=manques.length?('Vous avez trouvé '+trouves.size+' mots sur '+MOTS.length+'. Les mots manquants apparaissent en orange dans la grille.'):'Les '+MOTS.length+' mots sont trouvés. Belle attention visuelle !';
+ document.getElementById('rejouer').style.display='inline-flex';}</script>
+</body></html>
