@@ -79,6 +79,13 @@ Les mots peuvent être écrits à l’horizontale, à la verticale ou en diagona
 <div id="fin" style="display:none" class="enc okb"><span class="t">Exercice terminé</span><span id="bilan"></span><span style="display:block;margin-top:8px;font-weight:700;color:var(--prune-fonce)">Vous pouvez maintenant valider l’étape dans le portail.</span></div></div>
 <footer>TMK Performances - N° Siret : 49841924100027 - Code NAF : 8559A</footer>
 </div>
+<script>/* TMK jeu v1 (28/12/2026) : envoie le résultat d'une partie terminée au portail du LMS.
+   Hors du portail, sans effet. Score indicatif, jamais compté dans la note. */
+(function(){var t0=null;
+['pointerdown','keydown'].forEach(function(n){addEventListener(n,function(){if(t0===null)t0=Date.now()},true)});
+window.tmkPartie=function(score,total,detail,duree){try{
+ if(duree==null)duree=t0===null?0:Math.round((Date.now()-t0)/1000);t0=null;
+ if(parent!==window)parent.postMessage({type:'tmk-jeu',v:1,score:score,total:total,duree_s:duree,detail:detail||{}},'*')}catch(e){}}})();</script>
 <script>const G=["FEHCONTROLEH", "OADRUFIJAEOT", "PTEMVCULESEV", "PELBPOTNNNTC", "ORANDURNBGPA", "SCICGRPFDLMR", "IEVBDRAUETOT", "TSDREISSODCE", "IMVACEGVNEIM", "OVMRDRDRPRRJ", "NCEVIREMENTD", "CLIENTLIRFSA"],MOTS=["CLIENT", "COMPTE", "CARTE", "VIREMENT", "DOSSIER", "SECRET", "CONTROLE", "DELAI", "OPPOSITION", "COURRIER"],PLACE={"OPPOSITION": [0, 1, 0, 10], "VIREMENT": [3, 10, 10, 10], "CONTROLE": [3, 0, 10, 0], "COURRIER": [5, 2, 5, 9], "DOSSIER": [9, 7, 3, 7], "CLIENT": [0, 11, 5, 11], "COMPTE": [10, 7, 10, 2], "SECRET": [1, 7, 1, 2], "CARTE": [11, 3, 11, 7], "DELAI": [2, 1, 2, 5]};const N=12;let dep=null,trouves=new Set();
 const gr=document.getElementById('grille'),li=document.getElementById('liste');
 G.forEach((r,y)=>[...r].forEach((ch,x)=>{const d=document.createElement('div');d.className='l';d.textContent=ch;d.id='l'+x+'_'+y;d.onclick=()=>clic(x,y);gr.appendChild(d)}));
@@ -96,5 +103,5 @@ function valider(){gr.classList.add('fige');const manques=MOTS.filter(m=>!trouve
  const v=document.getElementById('valider');v.disabled=true;v.textContent='Exercice validé';v.classList.add('valide');
  document.getElementById('fin').style.display='block';
  document.getElementById('bilan').textContent=manques.length?('Vous avez trouvé '+trouves.size+' mots sur '+MOTS.length+'. Les mots manquants apparaissent en orange dans la grille.'):'Les '+MOTS.length+' mots sont trouvés. Belle attention visuelle !';
- document.getElementById('rejouer').style.display='inline-flex';}</script>
+ document.getElementById('rejouer').style.display='inline-flex';tmkPartie(trouves.size,MOTS.length);}</script>
 </body></html>
